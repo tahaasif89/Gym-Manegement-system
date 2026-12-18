@@ -1,0 +1,51 @@
+{% extends "_admin.html" %}
+{% set page_title = "Members" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-bold"><i class="bi bi-people-fill"></i> All Members <span class="badge bg-secondary">{{ rows|length }}</span></span>
+        <a href="{{ url_for('admin.add_member') }}" class="btn btn-warning btn-sm fw-bold"><i class="bi bi-plus-lg"></i> Add Member</a>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-5"><input type="text" name="search" class="form-control" placeholder="Search by name or phone..." value="{{ search }}"></div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option {{ 'selected' if status == 'Active' }}>Active</option>
+                    <option {{ 'selected' if status == 'Inactive' }}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3"><button class="btn btn-dark w-100"><i class="bi bi-search"></i> Filter</button></div>
+        </form>
+        <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Gender</th><th>Trainer</th><th>Joining Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% if rows %}
+                {% for m in rows %}
+                <tr>
+                    <td>{{ m.member_id }}</td>
+                    <td><strong>{{ m.name }}</strong> {{ '<span class="badge bg-primary">Online</span>' | safe if m.registration_type == 'Online' }}</td>
+                    <td>{{ m.phone }}</td>
+                    <td>{{ m.gender }}</td>
+                    <td>{{ m.trainer_name or 'Not Assigned' }}</td>
+                    <td>{{ m.joining_date | fmt_date }}</td>
+                    <td><span class="badge {{ 'badge-status-active' if m.status == 'Active' else 'badge-status-expired' }}">{{ m.status }}</span></td>
+                    <td class="text-nowrap">
+                        <a href="{{ url_for('admin.member_view', member_id=m.member_id) }}" class="btn btn-info btn-action" title="View"><i class="bi bi-eye"></i></a>
+                        <a href="{{ url_for('admin.edit_member', member_id=m.member_id) }}" class="btn btn-primary btn-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ url_for('admin.delete_member', member_id=m.member_id) }}" class="btn btn-danger btn-action btn-delete" title="Delete"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="8" class="text-center text-muted">No members found.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

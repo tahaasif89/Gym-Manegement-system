@@ -1,0 +1,77 @@
+{% extends "_admin.html" %}
+{% set page_title = "Member Profile" %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body text-center">
+            <div class="stat-icon bg-primary-soft mx-auto mb-3" style="width:80px;height:80px;font-size:36px;"><i class="bi bi-person-fill"></i></div>
+            <h4>{{ member.name }}
+                {% if member.registration_type == 'Online' %}<span class="badge bg-primary">Online</span>{% endif %}
+            </h4>
+            <span class="badge {{ 'badge-status-active' if member.status == 'Active' else 'badge-status-expired' }}">{{ member.status }}</span>
+            <hr>
+            <div class="text-start small">
+                <p><i class="bi bi-telephone"></i> {{ member.phone }}</p>
+                <p><i class="bi bi-credit-card-2-front"></i> CNIC: {{ member.cnic or '-' }}</p>
+                <p><i class="bi bi-envelope"></i> {{ member.email or '-' }}</p>
+                <p><i class="bi bi-geo-alt"></i> {{ member.address or '-' }}</p>
+                <p><i class="bi bi-gender-ambiguous"></i> {{ member.gender }} | Age: {{ member.age or '-' }}</p>
+                <p><i class="bi bi-speedometer2"></i> Weight: {{ member.weight or '-' }} kg | Height: {{ member.height or '-' }} ft</p>
+                <p><i class="bi bi-person-badge"></i> Trainer: {{ member.trainer_name or 'Not Assigned' }}</p>
+                <p><i class="bi bi-calendar-event"></i> Joined: {{ member.joining_date | fmt_date }}</p>
+                <p><i class="bi bi-cash-stack"></i> Total Paid: <strong>Rs. {{ '{:,.0f}'.format(total_paid) }}</strong></p>
+            </div>
+            <div class="d-grid gap-2 mt-3 no-print">
+                <a href="{{ url_for('admin.renew_member', member_id=member.member_id) }}" class="btn btn-warning fw-bold"><i class="bi bi-arrow-repeat"></i> Renew Membership</a>
+                <a href="{{ url_for('admin.add_payment', member_id=member.member_id) }}" class="btn btn-success"><i class="bi bi-cash-stack"></i> Add Payment</a>
+                <a href="{{ url_for('admin.edit_member', member_id=member.member_id) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit Member</a>
+            </div>
+        </div></div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-header bg-white fw-bold">Membership History</div><div class="card-body">
+            {% if subs %}
+            <div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Plan</th><th>Start</th><th>Expiry</th><th>Price</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for s in subs %}
+                    <tr><td>{{ s.plan_name }}</td><td>{{ s.start_date | fmt_date }}</td><td>{{ s.end_date | fmt_date }}</td>
+                    <td>Rs. {{ '{:,.0f}'.format(s.price) }}</td>
+                    <td><span class="badge {{ 'badge-status-active' if s.status == 'Active' else 'badge-status-expired' }}">{{ s.status }}</span></td></tr>
+                {% endfor %}
+                </tbody></table></div>
+            {% else %}<p class="text-muted mb-0">No memberships found.</p>{% endif %}
+        </div></div>
+
+        <div class="card mb-3"><div class="card-header bg-white fw-bold">Payments History</div><div class="card-body">
+            {% if payments %}
+            <div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for p in payments %}
+                    <tr><td>{{ p.payment_date | fmt_date }}</td><td>Rs. {{ '{:,.0f}'.format(p.amount) }}</td>
+                    <td>{{ p.payment_method | method_badge }}</td><td>{{ p.transaction_id or '-' }}</td>
+                    <td><span class="badge badge-status-active">{{ p.status }}</span></td></tr>
+                {% endfor %}
+                </tbody></table></div>
+            {% else %}<p class="text-muted mb-0">No payments found.</p>{% endif %}
+        </div></div>
+
+        <div class="card"><div class="card-header bg-white fw-bold">Attendance (Last 20)</div><div class="card-body">
+            {% if attendance %}
+            <div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Date</th><th>Check-In</th><th>Check-Out</th></tr></thead>
+                <tbody>
+                {% for a in attendance %}
+                    <tr><td>{{ a.date | fmt_date }}</td>
+                    <td>{{ a.check_in_time[:5] if a.check_in_time else '-' }}</td>
+                    <td>{{ a.check_out_time[:5] if a.check_out_time else '-' }}</td></tr>
+                {% endfor %}
+                </tbody></table></div>
+            {% else %}<p class="text-muted mb-0">No attendance records found.</p>{% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

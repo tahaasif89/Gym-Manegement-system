@@ -1,0 +1,85 @@
+{% extends "_member.html" %}
+{% set page_title = "Hire Trainer" %}
+
+{% block content %}
+{% if my_sub %}
+<!-- Current trainer subscription -->
+<div class="card mb-3 border-success"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <img src="{{ url_for('static', filename='img/trainers/' + (my_sub.trainer_photo or 'trainer_aesthetic.jpg')) }}" class="trainer-photo-sm" style="width:70px;height:70px;" alt="{{ my_sub.trainer_name }}">
+        <div class="flex-grow-1">
+            <h5 class="mb-0"><i class="bi bi-check-circle-fill text-success"></i> Active Trainer Subscription: <b>{{ my_sub.trainer_name }}</b>
+                <span class="badge bg-dark">{{ my_sub.trainer_category }}</span></h5>
+            <p class="text-muted mb-0">Package: Rs. {{ '{:,.0f}'.format(my_sub.monthly_fee) }} /month ·
+               Valid till <b>{{ my_sub.end_date | fmt_date }}</b> · <b>{{ days_left }} days left</b></p>
+        </div>
+        <form method="POST">
+            <input type="hidden" name="action" value="cancel">
+            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Cancel Subscription</button>
+        </form>
+    </div>
+</div></div>
+{% endif %}
+
+<div class="card mb-3"><div class="card-body">
+    <h4 class="fw-bold"><i class="bi bi-person-badge-fill text-primary"></i> Choose Your Trainer</h4>
+    <p class="text-muted mb-0">Look at every trainer's <b>physique photo</b> and read his <b>experience & description</b> —
+    pick the trainer whose body matches the <b>goal you want</b>. Subscribe to start a <b>30-day trainer package</b>;
+    the fee is paid at the reception.</p>
+</div></div>
+
+<div class="row g-4">
+    {% for t in rows %}
+    {% set is_girls = (t.gender_focus == 'Female') %}
+    <div class="col-md-4">
+        <div class="card h-100 trainer-card {{ 'border-danger' if is_girls else '' }}">
+            <div class="trainer-photo-wrap">
+                <img src="{{ url_for('static', filename='img/trainers/' + t.photo) }}" alt="{{ t.name }}" class="trainer-photo">
+                <span class="trainer-cat-badge {{ 'badge-girls-tr' if is_girls }}">{{ t.category }}</span>
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold mb-0">{{ t.name }}</h5>
+
+                <!-- Full description -->
+                <p class="text-muted small mt-1 mb-2">{{ t.specialization }}</p>
+
+                <!-- Trainer details -->
+                <div class="trainer-stats">
+                    <div class="tstat"><i class="bi bi-award-fill text-warning"></i> Experience: <b>{{ t.experience_years }} years</b></div>
+                    <div class="tstat"><i class="bi bi-clock-fill text-primary"></i> <b>{{ t.shift_time }}</b></div>
+                    <div class="tstat"><i class="bi bi-people-fill text-success"></i> <b>{{ t.client_count }}</b> active clients</div>
+                </div>
+
+                <!-- Fee -->
+                <div class="trainer-fee-box">
+                    <small class="text-muted d-block">Monthly Subscription Package</small>
+                    <h4 class="mb-0">Rs. {{ '{:,.0f}'.format(t.monthly_fee) }}<small class="text-muted fw-normal"> /month</small></h4>
+                </div>
+
+                <!-- Subscribe / status -->
+                {% if is_girls and my_gender == 'Male' %}
+                    <div class="alert alert-danger py-2 px-3 small mb-2"><i class="bi bi-gender-female"></i> Girls-only trainer — for female members.</div>
+                    <button class="btn btn-secondary w-100" disabled><i class="bi bi-lock-fill"></i> For Female Members</button>
+                {% elif my_sub and my_sub.trainer_id == t.trainer_id %}
+                    <div class="alert alert-success py-2 px-3 small mb-2"><i class="bi bi-check-circle-fill"></i> Your active trainer ({{ days_left }} days left).</div>
+                    <button class="btn btn-success w-100" disabled><i class="bi bi-check-lg"></i> Subscribed</button>
+                {% else %}
+                    <form method="POST">
+                        <input type="hidden" name="action" value="subscribe">
+                        <input type="hidden" name="trainer_id" value="{{ t.trainer_id }}">
+                        <button type="submit" class="btn btn-warning w-100 fw-bold"><i class="bi bi-person-plus-fill"></i> Subscribe — Rs. {{ '{:,.0f}'.format(t.monthly_fee) }}/mo</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-3"><div class="card-body">
+    <p class="mb-0 text-muted small"><i class="bi bi-info-circle-fill text-primary"></i>
+    <b>Which trainer is right for you?</b> Want <b>aesthetic cuts, abs and proportions</b> (Gen-Z style) → Hamza Ali.
+    Want <b>heavy bulk mass like classic bodybuilders</b> (Ronnie Coleman style training) → Bilal Hussain.
+    <b>Female members</b> → Fatima Khan (girls-only sessions). You can also add a trainer while paying your gym fee on the Pay Online page.</p>
+</div></div>
+{% endblock %}

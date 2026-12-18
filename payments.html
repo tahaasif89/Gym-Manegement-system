@@ -1,0 +1,35 @@
+{% extends "_member.html" %}
+{% set page_title = "My Payments" %}
+
+{% block content %}
+<div class="card stat-card mb-3"><div class="card-body d-flex align-items-center gap-3">
+    <div class="stat-icon bg-success-soft"><i class="bi bi-cash-stack"></i></div>
+    <div><h5 class="mb-0">Rs. {{ '{:,.0f}'.format(total) }}</h5><small class="text-muted" id="userPayTotalLabel">Total Paid (All Time)</small></div>
+</div></div>
+
+<div class="card"><div class="card-header bg-white fw-bold"><i class="bi bi-receipt"></i> My Payment History</div><div class="card-body">
+    {% if rows %}
+    <div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Payment Method</th><th>Transaction ID</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for p in rows %}
+            <tr>
+                <td>{{ p.payment_date | fmt_date }}</td>
+                <td>{{ p.plan_name or '-' }}</td>
+                <td>Rs. {{ '{:,.0f}'.format(p.amount) }}</td>
+                <td>{{ p.payment_method | method_badge }}</td>
+                <td>{{ p.transaction_id or '-' }}</td>
+                <td><span class="badge badge-status-active">{{ p.status }} ✓</span></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <a href="{{ url_for('member.pay') }}" class="btn btn-warning fw-bold mt-2"><i class="bi bi-credit-card-fill"></i> Make a New Payment</a>
+    {% else %}
+    <p class="text-muted">No payments yet.</p>
+    <a href="{{ url_for('member.pay') }}" class="btn btn-warning fw-bold"><i class="bi bi-credit-card-fill"></i> Pay Online Now</a>
+    {% endif %}
+</div></div>
+{% endblock %}

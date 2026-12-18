@@ -1,0 +1,43 @@
+{% extends "_admin.html" %}
+{% set page_title = "Add Payment" %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<h5 class="mb-3"><i class="bi bi-cash-stack"></i> Record Payment (Cash / Bank Transfer at the reception)</h5>
+<form method="POST">
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Active Membership (Plan + Price will auto-fill)</label>
+            <select name="subscription_id" id="subscriptionSelect" class="form-select">
+                <option value="">-- Select Membership --</option>
+                {% for s in subs %}
+                    <option value="{{ s.subscription_id }}" data-price="{{ '{:.0f}'.format(s.price) }}" data-member="{{ s.member_id }}">
+                        {{ s.member_name }} - {{ s.plan_name }} (Rs. {{ '{:,.0f}'.format(s.price) }}) Expiry: {{ s.end_date | fmt_date }}
+                    </option>
+                {% endfor %}
+            </select>
+            <small class="text-muted">When you select a membership above, the Member and Amount fields will fill automatically.</small>
+        </div>
+        <div class="col-md-6"><label class="form-label">Member *</label>
+            <select name="member_id" id="memberSelect" class="form-select" required>
+                <option value="">-- Select Member --</option>
+                {% for m in members_list %}
+                    <option value="{{ m.member_id }}" {{ 'selected' if selected_member == m.member_id }}>{{ m.name }}</option>
+                {% endfor %}
+            </select></div>
+        <div class="col-md-4"><label class="form-label">Amount (Rs.) *</label><input type="number" step="0.01" name="amount" id="amountInput" class="form-control" required min="0"></div>
+        <div class="col-md-4"><label class="form-label">Payment Date *</label><input type="date" name="payment_date" class="form-control" required></div>
+        <div class="col-md-4"><label class="form-label">Method</label>
+            <select name="payment_method" class="form-select">
+                {% for m in admin_methods %}<option>{{ m }}</option>{% endfor %}
+            </select>
+            <small class="text-muted">Card / Wallet payments are made by members online from the User Panel.</small></div>
+        <div class="col-md-4"><label class="form-label">Status</label>
+            <select name="status" class="form-select"><option>Paid</option><option>Pending</option></select></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-warning fw-bold"><i class="bi bi-check-lg"></i> Save Payment</button>
+        <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ GYM_NAME }} | {{ GYM_TAGLINE }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root { --hexa-yellow:#ffc107; --hexa-dark:#12141d; }
+        body { font-family:'Segoe UI', Arial, sans-serif; background:#0e1018; color:#fff; }
+        .navbar { background:rgba(14,16,24,.95); border-bottom:1px solid #23263a; }
+        .navbar .navbar-brand { font-weight:800; letter-spacing:2px; color:#fff; }
+        .navbar .navbar-brand span { color:var(--hexa-yellow); }
+        .hero { padding:90px 0 70px; background:linear-gradient(135deg,#12141d 0%,#1b1e2e 55%,#242839 100%); }
+        .hero h1 { font-weight:900; font-size:3rem; letter-spacing:1px; }
+        .hero h1 span { color:var(--hexa-yellow); }
+        .btn-hexa { background:var(--hexa-yellow); color:#12141d; font-weight:700; border:none; padding:12px 28px; border-radius:8px; }
+        .btn-hexa:hover { background:#ffca2c; color:#000; }
+        .btn-ghost { border:1px solid #3a3f57; color:#fff; padding:12px 28px; border-radius:8px; font-weight:600; }
+        .btn-ghost:hover { border-color:var(--hexa-yellow); color:var(--hexa-yellow); }
+        .section-title { font-weight:800; letter-spacing:1px; }
+        .section-title small { color:var(--hexa-yellow); letter-spacing:3px; }
+        .timing-card { background:#181b28; border:1px solid #262a3e; border-radius:14px; padding:24px; height:100%; }
+        .timing-card.girls { border-color:#e75480; background:linear-gradient(160deg,#1d1520,#241726); }
+        .timing-card h4 { font-weight:800; }
+        .timing-badge { font-size:.75rem; letter-spacing:1px; padding:6px 12px; border-radius:20px; font-weight:700; }
+        .badge-cogym { background:#1d4ed8; } .badge-girls { background:#e75480; }
+        .plan-card { background:#181b28; border:1px solid #262a3e; border-radius:14px; padding:28px; height:100%; transition:.2s; }
+        .plan-card:hover { transform:translateY(-5px); border-color:var(--hexa-yellow); }
+        .plan-price { font-size:2.2rem; font-weight:900; color:var(--hexa-yellow); }
+        .feature-box { background:#181b28; border:1px solid #262a3e; border-radius:14px; padding:22px; height:100%; }
+        .feature-box i { font-size:1.8rem; color:var(--hexa-yellow); }
+        .girls-note { background:rgba(231,84,128,.12); border:1px dashed #e75480; border-radius:10px; padding:14px 18px; font-size:.95rem; }
+        footer { background:#0a0c12; border-top:1px solid #23263a; padding:34px 0; color:#9aa0b5; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('public.index') }}">HEXA<span> GYM</span> <i class="bi bi-lightning-charge-fill text-warning"></i></a>
+        <button class="navbar-toggler bg-light" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link text-white" href="#timings">Gym Timings</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#plans">Membership Plans</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="#facilities">Facilities</a></li>
+                <li class="nav-item ms-lg-3"><a class="btn btn-hexa btn-sm" href="{{ url_for('public.register') }}"><i class="bi bi-person-plus-fill"></i> Register New Member</a></li>
+                <li class="nav-item ms-lg-2"><a class="btn btn-ghost btn-sm" href="{{ url_for('member.login') }}"><i class="bi bi-box-arrow-in-right"></i> Member Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero text-center">
+    <div class="container">
+        <h1>WELCOME TO <span>HEXA GYM</span></h1>
+        <p class="lead text-secondary mb-4">Build your body. Build your life. Join {{ GYM_NAME }} today —
+            register online from home and start training.</p>
+        <a href="{{ url_for('public.register') }}" class="btn btn-hexa btn-lg"><i class="bi bi-person-plus-fill"></i> Become a Member</a>
+        <a href="{{ url_for('member.login') }}" class="btn btn-ghost btn-lg ms-2">Already a Member? Login</a>
+        <p class="mt-4 mb-0 text-secondary"><i class="bi bi-geo-alt-fill text-warning"></i> {{ GYM_ADDRESS }} &nbsp;|&nbsp;
+            <i class="bi bi-telephone-fill text-warning"></i> {{ GYM_PHONE }} &nbsp;|&nbsp;
+            <i class="bi bi-clock-fill text-warning"></i> Open 6:00 AM – 12:00 AM</p>
+    </div>
+</section>
+
+<!-- Gym Timings -->
+<section id="timings" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="section-title"><small>GYM TIMINGS</small><br>Choose Your Time Slot</h2>
+            <p class="text-secondary">Co-Gym is open for everyone from 6:00 AM to 12:00 AM (midnight).<br>
+            Girls have separate reserved timings — check them before visiting.</p>
+        </div>
+        <div class="row g-4">
+            {% for t in timings %}
+            {% set is_girls = (t.timing_type == 'Girls') %}
+            <div class="col-md-4">
+                <div class="timing-card {{ 'girls' if is_girls }}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="timing-badge {{ 'badge-girls' if is_girls else 'badge-cogym' }}">{{ 'GIRLS ONLY' if is_girls else 'CO-GYM' }}</span>
+                        <i class="bi {{ 'bi-gender-female' if is_girls else 'bi-people-fill' }}" style="font-size:1.5rem;color:{{ '#e75480' if is_girls else '#5b8def' }}"></i>
+                    </div>
+                    <h4>{{ t.batch_name }}</h4>
+                    <h2 class="my-3">{{ t.open_time | gym_time }} <small class="text-secondary">to</small> {{ t.close_time | gym_time }}</h2>
+                    <p class="text-secondary mb-1"><i class="bi bi-calendar3"></i> {{ t.days }}</p>
+                    <p class="text-secondary small mb-0">{{ t.note }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="girls-note mt-4 text-center">
+            <i class="bi bi-info-circle-fill" style="color:#e75480;"></i>
+            <b>Girls Timing Note:</b> During "Girls Only" timings the gym floor is reserved for female members only.
+            Male members can train during all other hours (6:00 AM – 12:00 AM).
+        </div>
+    </div>
+</section>
+
+<!-- Membership Plans -->
+<section id="plans" class="py-5" style="background:#12141d;">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="section-title"><small>MEMBERSHIP PLANS</small><br>Pick a Plan, Register & Pay Online</h2>
+            <p class="text-secondary">Pay with Cash at the gym or online with Visa / Mastercard / Stripe / PayPal / Google Pay / Apple Pay.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for p in plans %}
+            <div class="col-md-3">
+                <div class="plan-card text-center">
+                    <h5 class="fw-bold">{{ p.plan_name }}</h5>
+                    <div class="plan-price my-2">Rs. {{ '{:,.0f}'.format(p.price) }}</div>
+                    <p class="text-secondary">{{ p.duration_days }} days membership</p>
+                    <p class="small text-secondary">{{ p.description or '' }}</p>
+                    <a href="{{ url_for('public.register') }}" class="btn btn-hexa w-100 mt-2">Register & Pay</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Facilities -->
+<section id="facilities" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="section-title"><small>WHY HEXA GYM?</small><br>Facilities We Offer</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3"><div class="feature-box text-center"><i class="bi bi-person-badge-fill"></i><h6 class="mt-3 fw-bold">Expert Trainers</h6><p class="text-secondary small mb-0">Certified trainers for bodybuilding, fitness and weight training.</p></div></div>
+            <div class="col-md-3"><div class="feature-box text-center"><i class="bi bi-credit-card-fill"></i><h6 class="mt-3 fw-bold">Online Payment</h6><p class="text-secondary small mb-0">Pay your gym fee from home with card or wallet — no queue.</p></div></div>
+            <div class="col-md-3"><div class="feature-box text-center"><i class="bi bi-gender-female"></i><h6 class="mt-3 fw-bold">Girls Separate Timing</h6><p class="text-secondary small mb-0">Reserved timings and female staff for our female members.</p></div></div>
+            <div class="col-md-3"><div class="feature-box text-center"><i class="bi bi-alarm-fill"></i><h6 class="mt-3 fw-bold">Open 6 AM – 12 AM</h6><p class="text-secondary small mb-0">Train early morning or late night — we are open 18 hours a day.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container text-center">
+        <h5 class="text-white mb-1">HEXA<span class="text-warning"> GYM</span></h5>
+        <p class="mb-2">{{ GYM_ADDRESS }} | {{ GYM_PHONE }} | {{ GYM_EMAIL }}</p>
+        <p class="small mb-2">Open 6:00 AM – 12:00 AM (Mon – Sat) | Girls Only Timing: 10:00 AM – 1:00 PM & 5:00 PM – 7:00 PM</p>
+        <a href="{{ url_for('admin.login') }}" class="text-secondary small text-decoration-none"><i class="bi bi-shield-lock-fill"></i> Admin Panel</a>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "_admin.html" %}
+{% set page_title = "Trainer Subscriptions" %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Total Trainer Packages</small><h3 class="mb-0">{{ rows|length }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Active Packages</small><h3 class="mb-0 text-success">{{ active_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Expired / Cancelled</small><h3 class="mb-0">{{ rows|length - active_count }}</h3></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-person-check-fill"></i> Members & Their Trainer Packages <span class="badge bg-primary">who hired which trainer</span></div>
+    <div class="card-body">
+        <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>ID</th><th>Member</th><th>Trainer</th><th>Package Fee</th><th>Start</th><th>Valid Till</th><th>Status</th></tr></thead>
+            <tbody>
+            {% if rows %}
+                {% for s in rows %}
+                <tr>
+                    <td>{{ s.subscription_id }}</td>
+                    <td><strong>{{ s.member_name }}</strong><br><small class="text-muted">{{ s.member_phone }}</small></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ url_for('static', filename='img/trainers/' + (s.trainer_photo or 'trainer_aesthetic.jpg')) }}" class="trainer-photo-sm" alt="{{ s.trainer_name }}">
+                            <span><b>{{ s.trainer_name }}</b> <span class="badge bg-dark">{{ s.trainer_category }}</span></span>
+                        </div>
+                    </td>
+                    <td>Rs. {{ '{:,.0f}'.format(s.monthly_fee) }}</td>
+                    <td>{{ s.start_date | fmt_date }}</td>
+                    <td>{{ s.end_date | fmt_date }}</td>
+                    <td>
+                        {% if s.status == 'Active' %}
+                            <span class="badge bg-success">Active</span>
+                        {% elif s.status == 'Cancelled' %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                        {% elif s.status == 'Replaced' %}
+                            <span class="badge bg-warning text-dark">Replaced</span>
+                        {% else %}
+                            <span class="badge bg-danger">Expired</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No trainer subscriptions yet. When a member hires a trainer from the User Panel, it appears here.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+        </div>
+        <p class="text-muted small mb-0 mt-2"><i class="bi bi-info-circle"></i> Packages are 30 days. Expired packages turn red automatically after the end date.</p>
+    </div>
+</div>
+{% endblock %}

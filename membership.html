@@ -1,0 +1,29 @@
+{% extends "_member.html" %}
+{% set page_title = "My Membership" %}
+
+{% block content %}
+<div class="card"><div class="card-header bg-white fw-bold"><i class="bi bi-card-list"></i> My Membership History</div><div class="card-body">
+    {% if subs %}
+    <div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>Plan</th><th>Start Date</th><th>Expiry Date</th><th>Price</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for s in subs %}
+            <tr>
+                <td><strong>{{ s.plan_name }}</strong></td>
+                <td>{{ s.start_date | fmt_date }}</td>
+                <td>{{ s.end_date | fmt_date }}</td>
+                <td>Rs. {{ '{:,.0f}'.format(s.price) }}</td>
+                <td><span class="badge {{ 'badge-status-active' if s.status == 'Active' else 'badge-status-expired' }}">{{ s.status }}</span></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <a href="{{ url_for('member.pay') }}" class="btn btn-warning fw-bold"><i class="bi bi-arrow-repeat"></i> Renew / Get New Membership</a>
+    {% else %}
+    <p class="text-muted mb-3">No memberships found.</p>
+    <a href="{{ url_for('member.pay') }}" class="btn btn-warning fw-bold"><i class="bi bi-credit-card-fill"></i> Pay Online Now</a>
+    {% endif %}
+</div></div>
+{% endblock %}

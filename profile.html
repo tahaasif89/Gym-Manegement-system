@@ -1,0 +1,30 @@
+{% extends "_member.html" %}
+{% set page_title = "My Profile" %}
+
+{% block content %}
+<div class="card"><div class="card-header bg-white fw-bold"><i class="bi bi-person-fill"></i> My Profile</div>
+<div class="card-body">
+    <div class="text-center mb-4"><div class="avatar mx-auto">{{ member.name[:2] | upper }}</div><h4 class="mt-2">{{ member.name }}</h4><span class="badge bg-success">Active Member</span></div>
+    <table class="table">
+        <tr><th style="width:200px">Full Name</th><td>{{ member.name }}</td></tr>
+        <tr><th>Phone</th><td>{{ member.phone }}</td></tr>
+        <tr><th>CNIC</th><td>{{ member.cnic or '-' }}</td></tr>
+        <tr><th>Email</th><td>{{ member.email or '-' }}</td></tr>
+        <tr><th>Age / Gender</th><td>{{ member.age or '-' }} / {{ member.gender }}</td></tr>
+        <tr><th>Weight / Height</th><td>{{ member.weight or '-' }} kg / {{ member.height or '-' }} ft</td></tr>
+        <tr><th>Address</th><td>{{ member.address or '-' }}</td></tr>
+        <tr><th>Trainer</th><td>
+            {% if member.trainer_name %}
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ url_for('static', filename='img/trainers/' + (member.trainer_photo or 'trainer_aesthetic.jpg')) }}" class="trainer-photo-sm" alt="{{ member.trainer_name }}">
+                    <span><b>{{ member.trainer_name }}</b> ({{ member.specialization or '' }})</span>
+                </div>
+            {% else %}
+                Not Assigned — <a href="{{ url_for('member.trainers') }}">Hire a Trainer</a>
+            {% endif %}
+        </td></tr>
+        <tr><th>Joining Date</th><td>{{ member.joining_date | fmt_date }}</td></tr>
+    </table>
+    <p class="text-muted small">To change your profile, please contact the gym admin.</p>
+</div></div>
+{% endblock %}

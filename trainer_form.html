@@ -1,0 +1,74 @@
+{% extends "_admin.html" %}
+{% set page_title = ("Edit Trainer" if mode == "edit" else "Add Trainer") %}
+{% set is_edit = (mode == "edit") %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<h5 class="mb-3">{{ "Edit Trainer: " + trainer.name if is_edit else "Add New Trainer" }}</h5>
+<form method="POST">
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Trainer Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g. Ahmed Raza"
+                   value="{{ trainer.name if is_edit else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Phone Number</label>
+            <input type="text" name="phone" class="form-control" placeholder="0300-1234567"
+                   value="{{ trainer.phone if is_edit else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="email@example.com"
+                   value="{{ trainer.email if is_edit else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Specialization</label>
+            <input type="text" name="specialization" class="form-control" placeholder="e.g. Aesthetic Training / Heavy Mass / Girls Fitness"
+                   value="{{ trainer.specialization if is_edit else '' }}"></div>
+        <div class="col-md-4"><label class="form-label">Category *</label>
+            <select name="category" class="form-select">
+                {% for c in ['Aesthetic', 'Bulk / Mass', 'Girls Fitness', 'General'] %}
+                <option {{ 'selected' if is_edit and trainer.category == c }}>{{ c }}</option>
+                {% endfor %}
+            </select></div>
+        <div class="col-md-4"><label class="form-label">Experience (years) *</label>
+            <input type="number" name="experience_years" class="form-control" min="0" max="50" required
+                   value="{{ trainer.experience_years if is_edit else '1' }}"></div>
+        <div class="col-md-4"><label class="form-label">Monthly Fee from Members (Rs.) *</label>
+            <input type="number" step="0.01" name="monthly_fee" class="form-control" required min="0"
+                   value="{{ trainer.monthly_fee if is_edit else '8000' }}">
+            <small class="text-muted">Gym keeps 20% of this earning (commission).</small></div>
+        <div class="col-md-6"><label class="form-label">Shift Timings (text shown to members)</label>
+            <input type="text" name="shift_time" class="form-control" placeholder="e.g. Evening Shift (4:00 PM - 12:00 AM)"
+                   value="{{ trainer.shift_time if is_edit else '' }}"></div>
+        <div class="col-md-3"><label class="form-label">Shift Start</label>
+            <input type="time" name="shift_start" class="form-control" value="{{ trainer.shift_start if is_edit else '' }}"></div>
+        <div class="col-md-3"><label class="form-label">Shift End</label>
+            <input type="time" name="shift_end" class="form-control" value="{{ trainer.shift_end if is_edit else '' }}"></div>
+        <div class="col-md-4"><label class="form-label">Trains (Gender) *</label>
+            <select name="gender_focus" class="form-select">
+                <option {{ 'selected' if is_edit and trainer.gender_focus == 'Male' }}>Male</option>
+                <option {{ 'selected' if is_edit and trainer.gender_focus == 'Female' }}>Female</option>
+            </select></div>
+        <div class="col-md-4"><label class="form-label">Physique Photo *</label>
+            <select name="photo" class="form-select" id="photoSelect">
+                {% for p in photos %}
+                <option value="{{ p }}" {{ 'selected' if is_edit and trainer.photo == p }}>{{ p.replace('trainer_','').replace('.jpg','').title() }}</option>
+                {% endfor %}
+            </select>
+            <small class="text-muted">Photos are in static/img/trainers/ — replace files to change images.</small></div>
+        <div class="col-md-4"><label class="form-label">Salary (Rs.) (gym payroll)</label>
+            <input type="number" step="0.01" name="salary" class="form-control"
+                   value="{{ trainer.salary if is_edit else '' }}"></div>
+        <div class="col-md-4"><label class="form-label">Gym joining date</label>
+            <input type="date" name="joining_date" class="form-control"
+                   value="{{ trainer.joining_date if is_edit else '' }}"></div>
+        {% if is_edit %}
+        <div class="col-md-4"><label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option {{ 'selected' if trainer.status == 'Active' }}>Active</option>
+                <option {{ 'selected' if trainer.status == 'Inactive' }}>Inactive</option>
+            </select></div>
+        {% endif %}
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-warning fw-bold"><i class="bi bi-check-lg"></i> {{ "Update" if is_edit else "Add Trainer" }}</button>
+        <a href="{{ url_for('admin.trainers') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}

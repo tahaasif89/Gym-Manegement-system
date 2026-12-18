@@ -1,0 +1,72 @@
+{% extends "_admin.html" %}
+{% set page_title = "Reports" %}
+
+{% block content %}
+<div class="card mb-3 no-print"><div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">Select Month</label>
+            <input type="month" name="month" class="form-control" value="{{ month }}"></div>
+        <div class="col-md-3"><button class="btn btn-dark w-100"><i class="bi bi-search"></i> Show Report</button></div>
+        <div class="col-md-3"><button type="button" class="btn btn-outline-dark w-100" onclick="window.print()"><i class="bi bi-printer"></i> Print Report</button></div>
+    </form>
+</div></div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Income for {{ month }}</small><h3 class="mb-0">Rs. {{ '{:,.0f}'.format(month_income) }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Payments this month</small><h3 class="mb-0">{{ month_payments|length }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><small class="text-muted">Expiring within 7 days</small><h3 class="mb-0">{{ expiring|length }}</h3></div></div></div>
+</div>
+
+<div class="card mb-3"><div class="card-header bg-white fw-bold"><i class="bi bi-cash-stack"></i> Monthly Income Report — {{ month }}</div><div class="card-body">
+    <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Member Name</th><th>Amount</th><th>Date</th><th>Method</th></tr></thead>
+        <tbody>
+        {% if month_payments %}
+            {% for p in month_payments %}
+            <tr><td>{{ p.member_name }}</td><td>Rs. {{ '{:,.0f}'.format(p.amount) }}</td>
+            <td>{{ p.payment_date | fmt_date }}</td><td>{{ p.payment_method | method_badge }}</td></tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted">No payments found for this month.</td></tr>
+        {% endif %}
+        </tbody></table></div>
+</div></div>
+
+<div class="card mb-3"><div class="card-header bg-white fw-bold"><i class="bi bi-pie-chart-fill"></i> Income by Method (this month)</div><div class="card-body">
+    <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Method</th><th>Payments</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for b in by_method %}
+            <tr><td>{{ b.payment_method | method_badge }}</td><td>{{ b.cnt }}</td><td>Rs. {{ '{:,.0f}'.format(b.total) }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+</div></div>
+
+<div class="row g-3">
+    <div class="col-md-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="bi bi-alarm text-danger"></i> Expiring Soon (Within 7 Days)</div><div class="card-body">
+        {% if expiring %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Member</th><th>Phone</th><th>Plan</th><th>Expiry</th></tr></thead>
+            <tbody>
+            {% for e in expiring %}
+                <tr><td>{{ e.name }}</td><td>{{ e.phone }}</td><td>{{ e.plan_name }}</td>
+                <td><span class="badge bg-danger">{{ e.end_date | fmt_date }}</span></td></tr>
+            {% endfor %}
+            </tbody></table>
+        {% else %}<p class="text-muted mb-0">No expired memberships.</p>{% endif %}
+    </div></div></div>
+
+    <div class="col-md-6"><div class="card h-100"><div class="card-header bg-white fw-bold"><i class="bi bi-x-circle text-secondary"></i> Expired Memberships (last 50)</div><div class="card-body">
+        {% if expired %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Member</th><th>Phone</th><th>Plan</th><th>Expired On</th></tr></thead>
+            <tbody>
+            {% for e in expired %}
+                <tr><td>{{ e.name }}</td><td>{{ e.phone }}</td><td>{{ e.plan_name }}</td>
+                <td><span class="badge bg-secondary">{{ e.end_date | fmt_date }}</span></td></tr>
+            {% endfor %}
+            </tbody></table>
+        {% else %}<p class="text-muted mb-0">No expired memberships.</p>{% endif %}
+    </div></div></div>
+</div>
+{% endblock %}

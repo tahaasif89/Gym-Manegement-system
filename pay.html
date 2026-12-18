@@ -1,0 +1,71 @@
+{% extends "_member.html" %}
+{% set page_title = "Pay Online" %}
+
+{% block content %}
+<div class="card"><div class="card-header bg-white fw-bold"><i class="bi bi-credit-card-fill text-success"></i> Pay Online — Pay From Home <span class="badge bg-primary">🔒 Secure Demo Gateway</span></div>
+<div class="card-body">
+{% if subscription %}
+    <p class="text-muted">Current plan: <b>{{ subscription.plan_name }}</b> (expires {{ subscription.end_date | fmt_date }}). Paying again will renew your membership.</p>
+{% endif %}
+<form method="POST" id="payForm">
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Select Plan</label>
+            <select name="plan_id" id="payPlan" class="form-select">
+                {% for p in plans %}
+                <option value="{{ p.plan_id }}" data-price="{{ '{:.0f}'.format(p.price) }}">{{ p.plan_name }} — Rs. {{ '{:,.0f}'.format(p.price) }} ({{ p.duration_days }} days)</option>
+                {% endfor %}
+            </select></div>
+        <div class="col-md-6"><label class="form-label">Amount (Rs.)</label>
+            <input type="number" name="amount" id="payAmount" class="form-control" value="3000" required min="1"></div>
+    </div>
+
+    <!-- Optional: hire a trainer with this payment -->
+    <div class="card-form mt-3">
+        <h5 class="mb-1"><i class="bi bi-person-plus-fill text-primary"></i> Add a Personal Trainer (optional)</h5>
+        <p class="text-muted small mb-2">Want a trainer with this membership? Select one — a 30-day trainer package
+        (see photos, experience & fees on the Hire Trainer page) is added with your payment.</p>
+        <select name="add_trainer_id" class="form-select">
+            <option value="">— No trainer for now —</option>
+            {% for tr in trainers %}
+                <option value="{{ tr.trainer_id }}">{{ tr.name }} ({{ tr.category }}) — Rs. {{ '{:,.0f}'.format(tr.monthly_fee) }}/month</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <h5 class="mt-4">Select Payment Method:</h5>
+    <input type="hidden" name="payment_method" id="selectedMethod" value="Cash">
+    <div class="pay-methods">
+        <div class="pay-method selected" data-method="Cash"><div><span class="logo-cash">💵 CASH</span></div><div class="name">Cash</div><div class="desc">Pay at the gym reception</div></div>
+        <div class="pay-method" data-method="Visa Card"><div><span class="logo-visa">VISA</span></div><div class="name">Visa Card</div><div class="desc">Debit / Credit Card</div></div>
+        <div class="pay-method" data-method="Mastercard"><div><span class="logo-master">Mastercard</span></div><div class="name">Mastercard</div><div class="desc">Debit / Credit Card</div></div>
+        <div class="pay-method" data-method="Stripe"><div><span class="logo-stripe">stripe</span></div><div class="name">Stripe</div><div class="desc">Card via Stripe</div></div>
+        <div class="pay-method" data-method="PayPal"><div><span class="logo-paypal">PayPal</span></div><div class="name">PayPal</div><div class="desc">Wallet Payment</div></div>
+        <div class="pay-method" data-method="Google Pay"><div><span class="logo-gpay">G Pay</span></div><div class="name">Google Pay</div><div class="desc">Android Wallet</div></div>
+        <div class="pay-method" data-method="Apple Pay"><div><span class="logo-apple"> Apple Pay</span></div><div class="name">Apple Pay</div><div class="desc">iPhone Wallet</div></div>
+    </div>
+
+    <div class="card-form" id="cardForm" style="display:none;">
+        <h5>💳 Card Details</h5>
+        <div class="mb-3 mt-2"><label class="form-label">Card Number</label><input type="text" id="cardNumber" class="form-control" placeholder="4242 4242 4242 4242" maxlength="19"><small id="cardType" class="text-muted"></small></div>
+        <div class="mb-3"><label class="form-label">Card Holder Name</label><input type="text" class="form-control" placeholder="ALI RAZA"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Expiry (MM/YY)</label><input type="text" class="form-control" placeholder="12/28" maxlength="5"></div>
+            <div class="col-md-6"><label class="form-label">CVV</label><input type="password" class="form-control" placeholder="123" maxlength="4"></div>
+        </div>
+    </div>
+
+    <div class="card-form" id="walletForm" style="display:none;">
+        <h5>Wallet Payment</h5>
+        <p class="text-muted mb-0">You would be redirected to the secure wallet page (in this demo it is confirmed right here).</p>
+    </div>
+
+    <div class="card-form" id="cashForm">
+        <h5>💵 Cash Payment</h5>
+        <p class="text-muted mb-0">For cash payment, please submit at the gym reception. The admin will record your payment and it will be shown here.</p>
+    </div>
+
+    <button type="submit" id="payBtn" class="btn btn-success w-100 mt-3" style="padding:14px;font-size:16px;">🔒 <span id="payBtnText">Record Cash Payment</span> — <span id="payBtnAmount">Rs. 3,000</span></button>
+    <p class="text-center text-muted small mt-2">🔒 Demo Payment Gateway — no real money will be charged. In a real project, the Stripe/PayPal API would be integrated.</p>
+</form>
+</div></div>
+{% endblock %}
